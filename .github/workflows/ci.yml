@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main, release]
+  pull_request:
+    branches: [main, release]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The RiboLoop models load on both the transformers 4.57 line and the newest 5.x release.
+        transformers: ["4.57.6", "latest"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check out model dependency
+        uses: actions/checkout@v4
+        with:
+          repository: mbzuai-pai/RiboLoop
+          ref: main
+          ssh-key: ${{ secrets.RIBOLOOP_DEPLOY_KEY }}
+          path: model-dependency
+
+      - name: Check out SAEFlow dependency
+        uses: actions/checkout@v4
+        with:
+          repository: mbzuai-pai/saeflow
+          ref: 5dbbd7b580b8f8cfa404616c7de6c4c33432f050
+          ssh-key: ${{ secrets.SAEFLOW_DEPLOY_KEY }}
+          path: saeflow-dependency
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          if [ "${{ matrix.transformers }}" = latest ]; then pin="transformers<6"; else pin="transformers==${{ matrix.transformers }}"; fi
+          python -m pip install -e ./model-dependency -e ./saeflow-dependency -e '.[dev]' "$pin"
+          python -c "import torch, transformers; print('torch', torch.__version__, '| transformers', transformers.__version__)"
+
+      - name: Lint
+        run: make lint
+
+      - name: Type check
+        run: make typecheck
+
+      - name: Test
+        run: make test

@@ -1,0 +1,72 @@
+# Bio-SFD: 44 RNA-Scope concepts. Files are relative to the dataset's data/ directory.
+# source: category (one concept per class), binary (positive class), regression, pairing (base level:
+# paired and unpaired), reactivity (base level). split_by renames test rows to test/<value>; headline is
+# the in-distribution test set. max_sequences samples whole sequences (seeded) before extraction.
+dataset: mbzuai-pai-lab/RiboLoop-FM-Benchmark-RNA-Scope
+revision: 878c40c642792c869a480af4e03b6ee8e7b8f10c
+seed: 20261105
+tasks:
+  ncrna_category:
+    family: ncRNA classification
+    file: ncrna_category_classification/ncRNA-Category-Classification.json
+    source: category
+  rbp:
+    family: RBP binding
+    glob: binary_binding/Binary-Binding-RBP-*.json
+    source: binary
+    label: label
+    concept: "{name} binding"
+  splice_acceptor:
+    family: Splice sites
+    file: premrna_splicing_site/Splicing-Site-acceptor.json
+    source: binary
+    label: label_input
+    concept: splice acceptor
+    split_by: species
+    headline: test/homo
+  splice_donor:
+    family: Splice sites
+    file: premrna_splicing_site/Splicing-Site-donor.json
+    source: binary
+    label: label_input
+    concept: splice donor
+    split_by: species
+    headline: test/homo
+  polyadenylation:
+    family: Polyadenylation
+    file: premrna_polyadenylation_signal/Polyadenylation-Signal.json
+    source: binary
+    label: label_int
+    concept: polyadenylation signal
+    split_by: species
+    headline: test/human
+  affinity_gfp:
+    family: Binding affinity
+    file: binding_affinity/Binding-Affinity-GFP.json
+    source: regression
+    target: log2_effect
+    concept: GFP binding affinity
+  affinity_nelf:
+    family: Binding affinity
+    file: binding_affinity/Binding-Affinity-NELF.json
+    source: regression
+    target: log2_effect
+    concept: NELF binding affinity
+  ribosome_loading:
+    family: Ribosome loading
+    file: mrna_ribosome_loading/Ribosome-Loading.json
+    source: regression
+    target: mrl
+    concept: mean ribosome load
+  pairing:
+    family: Base pairing
+    file: second_structure/bpRNA.json
+    source: pairing
+    headline: intra-family-test
+  reactivity:
+    family: Chemical reactivity
+    file: chemical_reactivity/chemical_Reactivity.json
+    source: reactivity
+    concept: chemical reactivity
+    headline: TestS
+    max_sequences: {train: 20000, validation: 4000}

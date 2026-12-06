@@ -1,0 +1,6 @@
+RiboLoop-SAE contains no code adapted from third-party projects.
+
+It runs on the RiboLoop models (https://github.com/JiahaoZhang-Public/RiboLoop), whose
+NOTICE lists the third-party code they adapt. SAE training uses SAEFlow, installed
+separately by the `train` extra. Neither is bundled here, and neither are model weights
+or datasets.
