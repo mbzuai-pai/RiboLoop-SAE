@@ -8,7 +8,6 @@ train, validation and test partitions. It is distinct from the 44-concept RNA-Sc
 
 ```bash
 python -m pip install datasets
-hf auth login
 ```
 
 ```python
